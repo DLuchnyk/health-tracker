@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Здоров'я">
+<meta name="theme-color" content="#6C63FF">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Щоденник здоров'я</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #0F0F1A;
+    color: #E8E8F0;
+    font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  }
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 14px 60px;
+  }
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    margin: 0 0 20px;
+    text-align: center;
+    background: linear-gradient(135deg, #E8E8F0, #9090C0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 20px;
+    background: #16162A;
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid #2A2A40;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 4px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: #9090C0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #6C63FF, #9C63FF);
+    color: white;
+  }
+  .tab-icon { display: block; font-size: 14px; margin-bottom: 2px; }
+  .date-label {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #6B6B8A;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .score-ring {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+  }
+  .score-inner {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: #0F0F1A;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .score-value { font-size: 26px; font-weight: 700; }
+  .score-max { font-size: 10px; color: #6B6B8A; letter-spacing: 1px; }
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: #16162A;
+    border-radius: 14px;
+    padding: 14px;
+    border: 1px solid #2A2A40;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    transition: width 0.3s ease;
+  }
+  .metric-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+  .metric-icon { font-size: 20px; }
+  .metric-tip { font-size: 9px; color: #6B6B8A; text-align: right; max-width: 60%; }
+  .metric-label {
+    font-size: 11px;
+    color: #9090C0;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .metric-ctrl { display: flex; align-items: center; gap: 6px; }
+  .btn-step {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: none;
+    color: #E8E8F0;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-family: inherit;
+  }
+  .btn-minus { background: #2A2A40; }
+  .metric-val {
+    font-size: 16px;
+    font-weight: 600;
+    flex: 1;
+    text-align: center;
+  }
+  .section-title {
+    font-size: 11px;
+    color: #9090C0;
+    margin-bottom: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .meals-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .meal-btn {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #2A2A40;
+    background: transparent;
+    color: #6B6B8A;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .meal-btn.checked {
+    border-color: #34D399;
+    background: rgba(52, 211, 153, 0.12);
+    color: #34D399;
+  }
+  .factors-section {
+    margin-bottom: 10px;
+  }
+  .factors-subtitle {
+    font-size: 10px;
+    color: #6B6B8A;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .factors-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .factor-tag {
+    padding: 7px 11px;
+    border-radius: 20px;
+    border: 1px solid #2A2A40;
+    background: transparent;
+    color: #6B6B8A;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+  }
+  .factor-tag.pos.checked {
+    border-color: #34D399;
+    background: rgba(52, 211, 153, 0.12);
+    color: #34D399;
+  }
+  .factor-tag.neg.checked {
+    border-color: #F87171;
+    background: rgba(248, 113, 113, 0.12);
+    color: #F87171;
+  }
+  textarea {
+    width: 100%;
+    min-height: 60px;
+    background: #0F0F1A;
+    border: 1px solid #2A2A40;
+    border-radius: 10px;
+    color: #E8E8F0;
+    padding: 10px;
+    font-size: 13px;
+    resize: none;
+    outline: none;
+    font-family: inherit;
+  }
+  .info-banner {
+    text-align: center;
+    font-size: 11px;
+    color: #9090C0;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(108, 99, 255, 0.08);
+    border: 1px solid rgba(108, 99, 255, 0.2);
+    margin-top: 12px;
+  }
+  .period-selector {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .period-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #2A2A40;
+    background: #16162A;
+    color: #9090C0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .period-btn.active {
+    border-color: #6C63FF;
+    background: rgba(108, 99, 255, 0.15);
+    color: #9C63FF;
+  }
+  .avg-score-card { text-align: center; }
+  .avg-label {
+    font-size: 11px;
+    color: #6B6B8A;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .avg-value {
+    font-size: 42px;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+    background: linear-gradient(135deg, #6C63FF, #9C63FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 100px;
+    margin-top: 12px;
+  }
+  .chart-bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+    transition: height 0.3s;
+    cursor: pointer;
+  }
+  .chart-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 9px;
+    color: #6B6B8A;
+  }
+  .avg-metric { margin-top: 12px; }
+  .avg-metric-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .avg-bar-bg {
+    height: 5px;
+    background: #0F0F1A;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .avg-bar-fill { height: 100%; transition: width 0.3s; }
+  .cal-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #2A2A40;
+    background: #16162A;
+    color: #9090C0;
+    cursor: pointer;
+    font-size: 18px;
+    font-family: inherit;
+  }
+  .cal-month {
+    font-size: 15px;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+  .cal-weekdays, .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-weekdays { margin-bottom: 8px; }
+  .cal-weekday {
+    text-align: center;
+    font-size: 10px;
+    color: #6B6B8A;
+    padding: 4px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid #2A2A40;
+    background: transparent;
+    color: #E8E8F0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .cal-cell.filled { background: #16162A; }
+  .cal-cell.today { border-color: #6C63FF; border-width: 1.5px; font-weight: 700; }
+  .cal-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    margin-top: 2px;
+  }
+  .cal-legend {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 16px;
+    font-size: 10px;
+    color: #6B6B8A;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: #6B6B8A;
+    font-size: 13px;
+  }
+  .backup-zone {
+    margin-top: 20px;
+    padding: 16px;
+    border: 1px dashed #3A3A55;
+    border-radius: 12px;
+  }
+  .backup-zone-title {
+    font-size: 11px;
+    color: #9090C0;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: 600;
+  }
+  .backup-info {
+    font-size: 11px;
+    color: #6B6B8A;
+    text-align: center;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .backup-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn-action {
+    background: rgba(108, 99, 255, 0.1);
+    border: 1px solid #3A3A55;
+    color: #9C63FF;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+  }
+  .btn-danger {
+    background: transparent;
+    border: 1px solid #5A2A3A;
+    color: #F87171;
+  }
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #34D399;
+    color: white;
+    padding: 12px 22px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 6px 24px rgba(52, 211, 153, 0.4);
+    z-index: 100;
+    transition: transform 0.3s;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .hidden { display: none !important; }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #1F1F35;
+    font-size: 13px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: #9090C0; }
+  .stat-value { font-weight: 600; color: #E8E8F0; }
+  .trend-up { color: #34D399; }
+  .trend-down { color: #F87171; }
+  .trend-flat { color: #6B6B8A; }
+  .insight-card {
+    background: linear-gradient(135deg, rgba(108, 99, 255, 0.08), rgba(156, 99, 255, 0.04));
+    border: 1px solid rgba(108, 99, 255, 0.2);
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .insight-card.warn {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(248, 113, 113, 0.04));
+    border-color: rgba(251, 191, 36, 0.2);
+  }
+  .insight-card.good {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), rgba(34, 211, 238, 0.04));
+    border-color: rgba(52, 211, 153, 0.2);
+  }
+  .insight-emoji { font-size: 16px; margin-right: 6px; }
+  .corr-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: #0F0F1A;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .corr-strength {
+    width: 60px;
+    height: 4px;
+    background: #1F1F35;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-left: 8px;
+  }
+  .corr-strength-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+  .day-of-week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .dow-cell {
+    text-align: center;
+    padding: 8px 4px;
+    background: #0F0F1A;
+    border-radius: 8px;
+  }
+  .dow-label { font-size: 9px; color: #6B6B8A; margin-bottom: 3px; }
+  .dow-value { font-size: 13px; font-weight: 600; }
+  .best-worst-day {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .day-card {
+    flex: 1;
+    padding: 10px;
+    background: #0F0F1A;
+    border-radius: 10px;
+    border: 1px solid #2A2A40;
+  }
+  .day-card.best { border-color: rgba(52, 211, 153, 0.3); }
+  .day-card.worst { border-color: rgba(248, 113, 113, 0.3); }
+  .day-card-label {
+    font-size: 9px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #6B6B8A;
+    margin-bottom: 4px;
+  }
+  .day-card-score {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+  }
+  .day-card-date {
+    font-size: 11px;
+    color: #9090C0;
+    margin-top: 2px;
+  }
+  .streak-display {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    margin-top: 8px;
+  }
+  .streak-item {
+    flex: 1;
+  }
+  .streak-value {
+    font-size: 24px;
+    font-weight: 700;
+    font-family: 'DM Serif Display', serif;
+    background: linear-gradient(135deg, #FBBF24, #F97316);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .streak-label {
+    font-size: 10px;
+    color: #6B6B8A;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .factor-impact-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: #0F0F1A;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+  .impact-bar-wrap {
+    width: 50px;
+    height: 4px;
+    background: #1F1F35;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-left: 8px;
+  }
+  .impact-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>Щоденник здоров'я</h1>
+
+<div class="tabs">
+  <button class="tab active" data-view="today"><span class="tab-icon">📋</span>Сьогодні</button>
+  <button class="tab" data-view="stats"><span class="tab-icon">📊</span>Статистика</button>
+  <button class="tab" data-view="calendar"><span class="tab-icon">📅</span>Календар</button>
+</div>
+
+<!-- TODAY VIEW -->
+<div id="view-today">
+  <div class="date-label" id="dateLabel"></div>
+
+  <div class="score-ring-wrap">
+    <div class="score-ring" id="scoreRing">
+      <div class="score-inner">
+        <span class="score-value" id="scoreValue">0</span>
+        <span class="score-max">/ 100</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics-grid" id="metricsGrid"></div>
+
+  <div class="card" style="margin-bottom: 12px;">
+    <div class="section-title">🍽 Їжа</div>
+    <div class="meals-grid" id="mealsGrid"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;">
+    <div class="section-title">🎭 Що вплинуло на настрій</div>
+    <div class="factors-section">
+      <div class="factors-subtitle">+ Позитивне</div>
+      <div class="factors-grid" id="factorsPositive"></div>
+    </div>
+    <div class="factors-section" style="margin-top: 14px; margin-bottom: 0;">
+      <div class="factors-subtitle">− Негативне</div>
+      <div class="factors-grid" id="factorsNegative"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;">
+    <div class="section-title">📝 Нотатки</div>
+    <textarea id="notesInput" placeholder="Як почуваєшся?"></textarea>
+  </div>
+
+  <div class="info-banner" id="autoSaveBanner">✓ Автозбереження у браузер активне</div>
+</div>
+
+<!-- STATS VIEW -->
+<div id="view-stats" class="hidden">
+  <div class="period-selector">
+    <button class="period-btn active" data-period="7">7 днів</button>
+    <button class="period-btn" data-period="14">14 днів</button>
+    <button class="period-btn" data-period="30">30 днів</button>
+  </div>
+
+  <div class="card avg-score-card" style="margin-bottom: 12px;">
+    <div class="avg-label">Середній бал</div>
+    <div class="avg-value" id="avgScore">0</div>
+    <div style="font-size: 11px; color: #6B6B8A;" id="avgDays"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;">
+    <div class="section-title">📈 Динаміка балів</div>
+    <div class="chart" id="chart"></div>
+    <div class="chart-labels" id="chartLabels"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="insightsCard">
+    <div class="section-title">💡 Інсайти</div>
+    <div id="insightsList"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="trendCard">
+    <div class="section-title">📊 Тренд vs попередній період</div>
+    <div id="trendList"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="bestWorstCard">
+    <div class="section-title">⭐ Найкращий і найгірший день</div>
+    <div class="best-worst-day" id="bestWorst"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="streakCard">
+    <div class="section-title">🔥 Стріки заповнення</div>
+    <div class="streak-display" id="streakDisplay"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="dowCard">
+    <div class="section-title">📅 Середній бал по днях тижня</div>
+    <div class="day-of-week-grid" id="dowGrid"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;">
+    <div class="section-title">📊 Середні значення</div>
+    <div id="avgMetrics"></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="correlationsCard">
+    <div class="section-title">🔗 Що з чим повʼязано</div>
+    <div style="font-size: 10px; color: #6B6B8A; margin-bottom: 8px;">Як одна метрика впливає на іншу</div>
+    <div id="correlationsList"><div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Завантаження...</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="topFactorsCard">
+    <div class="section-title">🎭 Топ чинників настрою</div>
+    <div id="topFactors"><div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Завантаження...</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom: 12px;" id="factorImpactCard">
+    <div class="section-title">⚡ Вплив чинників на бал</div>
+    <div style="font-size: 10px; color: #6B6B8A; margin-bottom: 8px;">Середній бал у дні з чинником vs без нього</div>
+    <div id="factorImpact"><div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Завантаження...</div></div>
+  </div>
+
+  <div id="statsEmpty" class="empty-state hidden">
+    Ще немає даних за цей період. Почни заповнювати щоденник!
+  </div>
+
+  <div class="backup-zone">
+    <div class="backup-zone-title">💾 Резервні копії</div>
+    <div class="backup-info" id="backupInfo">Файл бекапу автоматично завантажується раз на день</div>
+    <div class="backup-buttons">
+      <button class="btn-action" id="exportBtn">📥 Експорт зараз</button>
+      <button class="btn-action" id="importBtn">📤 Імпорт з файлу</button>
+      <input type="file" id="importFile" accept="application/json" class="hidden">
+      <button class="btn-action btn-danger" id="clearBtn">🗑 Очистити все</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDAR VIEW -->
+<div id="view-calendar" class="hidden">
+  <div class="cal-nav">
+    <button class="nav-btn" id="calPrev">‹</button>
+    <div class="cal-month" id="calMonth"></div>
+    <button class="nav-btn" id="calNext">›</button>
+  </div>
+  <div class="cal-weekdays">
+    <div class="cal-weekday">Пн</div>
+    <div class="cal-weekday">Вт</div>
+    <div class="cal-weekday">Ср</div>
+    <div class="cal-weekday">Чт</div>
+    <div class="cal-weekday">Пт</div>
+    <div class="cal-weekday">Сб</div>
+    <div class="cal-weekday">Нд</div>
+  </div>
+  <div class="cal-grid" id="calGrid"></div>
+  <div class="cal-legend">
+    <span>● <span style="color:#34D399">≥70</span></span>
+    <span>● <span style="color:#FBBF24">40–69</span></span>
+    <span>● <span style="color:#F87171">&lt;40</span></span>
+  </div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+// === CONFIG ===
+const METRICS = {
+  sleep:    { label: "Сон",         icon: "🌙", unit: "год",  max: 12, step: 0.5, color: "#6C63FF", tip: "7–9 год",     optimal: [7, 9] },
+  water:    { label: "Вода",        icon: "💧", unit: "л",    max: 4,  step: 0.1, color: "#22D3EE", tip: "1.5–2.5 л",   optimal: [1.5, 2.5] },
+  steps:    { label: "Кроки",       icon: "🚶", unit: "к",    max: 25, step: 1,   color: "#34D399", tip: "7–10 тис",    optimal: [7, 15] },
+  activity: { label: "Тренування",  icon: "💪", unit: "хв",   max: 180, step: 10, color: "#10B981", tip: "≥30 хв",      optimal: [30, 120] },
+  mood:     { label: "Настрій",     icon: "😊", unit: "/10",  max: 10, step: 1,   color: "#FBBF24", tip: "1–10",        optimal: [7, 10] },
+  energy:   { label: "Енергія",     icon: "⚡", unit: "/10",  max: 10, step: 1,   color: "#F97316", tip: "1–10",        optimal: [7, 10] },
+  stress:   { label: "Стрес",       icon: "🧠", unit: "/10",  max: 10, step: 1,   color: "#F472B6", tip: "менше=краще", optimal: [1, 4], inverse: true },
+  social:   { label: "Спілкування", icon: "💬", unit: "/10",  max: 10, step: 1,   color: "#A78BFA", tip: "якість зв'язків", optimal: [6, 10] },
+  screen:   { label: "Екран",       icon: "📱", unit: "год",  max: 16, step: 0.5, color: "#94A3B8", tip: "менше=краще", optimal: [0, 4], inverse: true },
+  work:     { label: "Продуктивність", icon: "🎯", unit: "/10", max: 10, step: 1, color: "#60A5FA", tip: "1–10",        optimal: [6, 10] },
+  intimacy: { label: "Близькість",  icon: "❤️", unit: "/10",  max: 10, step: 1,   color: "#EF4444", tip: "якість, не к-сть", optimal: [5, 10] },
+};
+
+const MOOD_FACTORS = {
+  positive: [
+    { id: "exercise",  label: "Спорт",        icon: "🏃" },
+    { id: "nature",    label: "Природа",      icon: "🌳" },
+    { id: "friends",   label: "Друзі",        icon: "👥" },
+    { id: "family",    label: "Сім'я",        icon: "🏠" },
+    { id: "intimacy",  label: "Близькість",   icon: "❤️" },
+    { id: "hobby",     label: "Хобі",         icon: "🎨" },
+    { id: "music",     label: "Музика",       icon: "🎵" },
+    { id: "achieve",   label: "Досягнення",   icon: "🏆" },
+    { id: "rest",      label: "Відпочинок",   icon: "🛋️" },
+    { id: "sun",       label: "Сонце",        icon: "☀️" },
+    { id: "good_food", label: "Смачна їжа",   icon: "🍰" },
+  ],
+  negative: [
+    { id: "bad_sleep", label: "Поганий сон",  icon: "😴" },
+    { id: "conflict",  label: "Конфлікт",     icon: "💢" },
+    { id: "work_stress", label: "Робочий стрес", icon: "💼" },
+    { id: "money",     label: "Гроші",        icon: "💸" },
+    { id: "health",    label: "Здоров'я",     icon: "🤒" },
+    { id: "loneliness", label: "Самотність",  icon: "🕳️" },
+    { id: "news",      label: "Новини",       icon: "📰" },
+    { id: "overload",  label: "Перевантаження", icon: "🌪️" },
+    { id: "weather",   label: "Погода",       icon: "🌧️" },
+    { id: "alcohol",   label: "Алкоголь",     icon: "🍺" },
+  ],
+};
+
+const MEALS = ["Сніданок", "Обід", "Вечеря", "Перекус"];
+const STORAGE_KEY = "healthTrackerData_v1";
+const BACKUP_DATE_KEY = "healthTrackerLastBackup";
+
+// === STATE ===
+let state = loadState();
+let currentView = "today";
+let selectedDate = todayKey();
+let statsPeriod = 7;
+let calMonth = { y: new Date().getFullYear(), m: new Date().getMonth() };
+let notesDebounce = null;
+
+// === UTILS ===
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function dateFull(iso) {
+  return new Date(iso + "T00:00:00").toLocaleDateString("uk-UA", { weekday: "long", day: "numeric", month: "long" });
+}
+function dateShort(iso) {
+  return new Date(iso + "T00:00:00").toLocaleDateString("uk-UA", { day: "numeric", month: "short" });
+}
+function emptyDay() {
+  const d = { meals: {}, notes: "", factors: { positive: [], negative: [] } };
+  for (const k of Object.keys(METRICS)) d[k] = 0;
+  return d;
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    console.error("Load failed:", e);
+    return {};
+  }
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error("Save failed:", e);
+    showToast("Помилка збереження", "#F87171");
+  }
+}
+function getDay(date) {
+  if (!state[date]) state[date] = emptyDay();
+  // Migration: ensure all metrics exist
+  for (const k of Object.keys(METRICS)) {
+    if (state[date][k] === undefined) state[date][k] = 0;
+  }
+  if (!state[date].meals) state[date].meals = {};
+  if (!state[date].factors) state[date].factors = { positive: [], negative: [] };
+  if (!Array.isArray(state[date].factors.positive)) state[date].factors.positive = [];
+  if (!Array.isArray(state[date].factors.negative)) state[date].factors.negative = [];
+  return state[date];
+}
+// Weights per metric (each metric scored 0-10, then multiplied by weight)
+// Total max = 110, normalized to 100
+const WEIGHTS = {
+  sleep: 1.5, activity: 1.5, steps: 1.2, stress: 1.2,
+  water: 1.0, mood: 1.0, energy: 1.0, social: 1.0,
+  screen: 0.8, work: 0.6, intimacy: 0.8,
+};
+const WEIGHT_SUM = Object.values(WEIGHTS).reduce((a, b) => a + b, 0); // 11.8
+
+// Score a single metric (returns 0-10). `entered` = was data actually entered?
+function scoreMetric(key, val, entered) {
+  // Neutral defaults when no data entered (so missing data doesn't tank the score)
+  if (!entered) {
+    if (key === "stress") return 5; // assume moderate stress
+    if (key === "screen") return 5; // assume moderate screen time
+    return 0; // for positive metrics, no data = no contribution
+  }
+
+  switch (key) {
+    case "sleep": {
+      // Optimal 7-9h: full 10. Each hour off loses 2 points. <4h or >11h = 0.
+      if (val >= 7 && val <= 9) return 10;
+      if (val < 7) return Math.max(0, 10 - (7 - val) * 2);
+      return Math.max(0, 10 - (val - 9) * 2);
+    }
+    case "water": {
+      // 0L=0, 1.5L=8, 2L+=10
+      if (val >= 2) return 10;
+      if (val >= 1.5) return 8 + (val - 1.5) * 4;
+      return (val / 1.5) * 8;
+    }
+    case "steps": {
+      // In thousands. 0=0, 7=8, 10+=10
+      if (val >= 10) return 10;
+      if (val >= 7) return 8 + (val - 7) * (2 / 3);
+      return (val / 7) * 8;
+    }
+    case "activity": {
+      // Minutes. 0=0, 30=10, 60=10, 120+=10 (capped at 10 once reached)
+      if (val >= 30) return 10;
+      return (val / 30) * 10;
+    }
+    case "mood":
+    case "energy":
+    case "social":
+    case "work":
+    case "intimacy": {
+      // 1-10 scale, direct mapping
+      return val;
+    }
+    case "stress": {
+      // Lower is better. 1=10pts, 4=7pts, 7=3pts, 10=0pts
+      return Math.max(0, 10 - (val - 1) * (10 / 9));
+    }
+    case "screen": {
+      // Hours. ≤2h=10, 2-4h=8, 4-6h=5, 6-8h=2, >8h=0
+      if (val <= 2) return 10;
+      if (val <= 4) return 10 - (val - 2) * 1;     // 2->10, 4->8
+      if (val <= 6) return 8 - (val - 4) * 1.5;    // 4->8, 6->5
+      if (val <= 8) return 5 - (val - 6) * 1.5;    // 6->5, 8->2
+      return Math.max(0, 2 - (val - 8) * 0.5);     // 8->2, 12->0
+    }
+    default:
+      return 0;
+  }
+}
+
+function calcScore(day) {
+  if (!day) return 0;
+  // Check if day has ANY entered data (otherwise show 0, not the neutral default total)
+  const hasAnyData = Object.keys(METRICS).some(k => (day[k] || 0) > 0);
+  if (!hasAnyData) return 0;
+
+  let weighted = 0;
+  for (const key of Object.keys(METRICS)) {
+    const val = day[key] || 0;
+    const entered = val > 0;
+    const points = scoreMetric(key, val, entered);
+    weighted += points * WEIGHTS[key];
+  }
+  // Normalize: max weighted = 10 * WEIGHT_SUM, target = 100
+  const normalized = (weighted / (10 * WEIGHT_SUM)) * 100;
+  return Math.round(Math.min(100, Math.max(0, normalized)));
+}
+function scoreColor(s) {
+  if (s >= 70) return "#34D399";
+  if (s >= 40) return "#FBBF24";
+  if (s > 0) return "#F87171";
+  return "#3A3A55";
+}
+
+// === STATS HELPERS ===
+function pearson(xs, ys) {
+  const n = xs.length;
+  if (n < 3) return 0;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < n; i++) {
+    const a = xs[i] - mx, b = ys[i] - my;
+    num += a * b;
+    dx += a * a;
+    dy += b * b;
+  }
+  if (dx === 0 || dy === 0) return 0;
+  return num / Math.sqrt(dx * dy);
+}
+
+function dayHasData(day) {
+  if (!day) return false;
+  return Object.keys(METRICS).some(k => (day[k] || 0) > 0);
+}
+
+function getDateNDaysAgo(n) {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// === TOAST ===
+const toastEl = document.getElementById("toast");
+let toastTimer = null;
+function showToast(msg, bg = "#34D399") {
+  toastEl.textContent = msg;
+  toastEl.style.background = bg;
+  toastEl.style.boxShadow = `0 6px 24px ${bg}66`;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+}
+
+// === RENDER: TODAY ===
+function renderToday() {
+  document.getElementById("dateLabel").textContent = dateFull(selectedDate);
+  const day = getDay(selectedDate);
+  const score = calcScore(day);
+  const color = scoreColor(score);
+  const ring = document.getElementById("scoreRing");
+  ring.style.background = `conic-gradient(${color} ${score * 3.6}deg, #1E1E30 0deg)`;
+  ring.style.boxShadow = `0 0 30px ${color}40`;
+  const sv = document.getElementById("scoreValue");
+  sv.textContent = score;
+  sv.style.color = color;
+
+  // Metrics
+  const grid = document.getElementById("metricsGrid");
+  grid.innerHTML = "";
+  for (const [key, m] of Object.entries(METRICS)) {
+    const val = day[key] || 0;
+    const pct = (val / m.max) * 100;
+    const displayVal = m.step < 1 ? val.toFixed(1) : val;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="metric-bar" style="width:${pct}%;background:${m.color};"></div>
+      <div class="metric-head">
+        <span class="metric-icon">${m.icon}</span>
+        <span class="metric-tip">${m.tip}</span>
+      </div>
+      <div class="metric-label">${m.label}</div>
+      <div class="metric-ctrl">
+        <button class="btn-step btn-minus" data-key="${key}" data-delta="-1">−</button>
+        <span class="metric-val" style="color:${m.color};">${displayVal}${m.unit}</span>
+        <button class="btn-step" style="background:${m.color}30;" data-key="${key}" data-delta="1">+</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+  grid.querySelectorAll(".btn-step").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key;
+      const delta = parseInt(btn.dataset.delta) * METRICS[key].step;
+      updateMetric(key, delta);
+    });
+  });
+
+  // Meals
+  const mealsGrid = document.getElementById("mealsGrid");
+  mealsGrid.innerHTML = "";
+  MEALS.forEach(meal => {
+    const checked = !!day.meals[meal];
+    const btn = document.createElement("button");
+    btn.className = "meal-btn" + (checked ? " checked" : "");
+    btn.innerHTML = `<span>${checked ? "✓" : "○"}</span>${meal}`;
+    btn.addEventListener("click", () => toggleMeal(meal));
+    mealsGrid.appendChild(btn);
+  });
+
+  // Mood factors
+  renderFactors("positive", day.factors.positive);
+  renderFactors("negative", day.factors.negative);
+
+  // Notes
+  const notesEl = document.getElementById("notesInput");
+  notesEl.value = day.notes || "";
+}
+
+function updateMetric(key, delta) {
+  const day = getDay(selectedDate);
+  const m = METRICS[key];
+  day[key] = Math.max(0, Math.min(m.max, +(day[key] + delta).toFixed(1)));
+  saveState();
+  renderToday();
+}
+function toggleMeal(meal) {
+  const day = getDay(selectedDate);
+  day.meals[meal] = !day.meals[meal];
+  saveState();
+  renderToday();
+}
+
+function renderFactors(kind, selected) {
+  const containerId = kind === "positive" ? "factorsPositive" : "factorsNegative";
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  MOOD_FACTORS[kind].forEach(f => {
+    const isChecked = selected.includes(f.id);
+    const btn = document.createElement("button");
+    btn.className = `factor-tag ${kind === "positive" ? "pos" : "neg"}` + (isChecked ? " checked" : "");
+    btn.innerHTML = `<span>${f.icon}</span>${f.label}`;
+    btn.addEventListener("click", () => toggleFactor(kind, f.id));
+    container.appendChild(btn);
+  });
+}
+
+function toggleFactor(kind, id) {
+  const day = getDay(selectedDate);
+  const arr = day.factors[kind];
+  const idx = arr.indexOf(id);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(id);
+  saveState();
+  renderToday();
+}
+
+// Notes auto-save (debounced)
+document.getElementById("notesInput").addEventListener("input", e => {
+  clearTimeout(notesDebounce);
+  const val = e.target.value;
+  notesDebounce = setTimeout(() => {
+    getDay(selectedDate).notes = val;
+    saveState();
+  }, 400);
+});
+
+// === RENDER: STATS ===
+function getPeriodData(days) {
+  const result = [];
+  const today = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    result.push({ date: key, day: state[key] || null });
+  }
+  return result;
+}
+
+function renderStats() {
+  const data = getPeriodData(statsPeriod);
+  const filled = data.filter(d => d.day && Object.keys(METRICS).some(k => (d.day[k] || 0) > 0));
+  const empty = document.getElementById("statsEmpty");
+
+  if (filled.length === 0) {
+    document.getElementById("avgScore").textContent = "0";
+    document.getElementById("avgDays").textContent = "немає даних";
+    document.getElementById("chart").innerHTML = "";
+    document.getElementById("chartLabels").innerHTML = "";
+    document.getElementById("avgMetrics").innerHTML = "";
+    empty.classList.remove("hidden");
+  } else {
+    empty.classList.add("hidden");
+  }
+
+  const avgScore = filled.length ? Math.round(filled.reduce((s, d) => s + calcScore(d.day), 0) / filled.length) : 0;
+  document.getElementById("avgScore").textContent = avgScore;
+  document.getElementById("avgDays").textContent = `з ${filled.length} ${filled.length === 1 ? "дня" : filled.length < 5 ? "днів" : "днів"}`;
+
+  // Chart
+  const chartEl = document.getElementById("chart");
+  chartEl.innerHTML = "";
+  const maxS = Math.max(...data.map(d => d.day ? calcScore(d.day) : 0), 1);
+  data.forEach(d => {
+    const s = d.day ? calcScore(d.day) : 0;
+    const h = s ? (s / maxS) * 100 : 4;
+    const bar = document.createElement("div");
+    bar.className = "chart-bar";
+    bar.style.height = `${h}%`;
+    bar.style.background = s ? scoreColor(s) : "#2A2A40";
+    bar.title = `${dateShort(d.date)}: ${s}`;
+    chartEl.appendChild(bar);
+  });
+  const labels = document.getElementById("chartLabels");
+  labels.innerHTML = `<span>${dateShort(data[0].date)}</span><span>${dateShort(data[data.length - 1].date)}</span>`;
+
+  // Avg metrics
+  const avgEl = document.getElementById("avgMetrics");
+  avgEl.innerHTML = "";
+  for (const [key, m] of Object.entries(METRICS)) {
+    const vals = filled.map(d => d.day[key] || 0).filter(v => v > 0);
+    const avg = vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : 0;
+    const pct = (avg / m.max) * 100;
+    const inRange = avg >= m.optimal[0] && avg <= m.optimal[1];
+    const displayAvg = m.step < 1 ? avg.toFixed(1) : Math.round(avg);
+    const wrap = document.createElement("div");
+    wrap.className = "avg-metric";
+    wrap.innerHTML = `
+      <div class="avg-metric-head">
+        <span style="color:#9090C0;">${m.icon} ${m.label}</span>
+        <span style="font-weight:600;color:${m.color};">
+          ${displayAvg}${m.unit}
+          ${vals.length ? `<span style="margin-left:6px;font-size:10px;color:${inRange ? '#34D399' : '#6B6B8A'};">${inRange ? '✓' : '•'}</span>` : ''}
+        </span>
+      </div>
+      <div class="avg-bar-bg"><div class="avg-bar-fill" style="width:${pct}%;background:${m.color};"></div></div>
+    `;
+    avgEl.appendChild(wrap);
+  }
+
+  // === ADVANCED STATS (each wrapped to isolate failures) ===
+  const safeCall = (fn, name) => {
+    try { fn(); } catch (e) { console.error(`Error in ${name}:`, e); }
+  };
+  safeCall(() => renderInsights(filled, data), "renderInsights");
+  safeCall(() => renderTrend(avgScore, filled.length), "renderTrend");
+  safeCall(() => renderBestWorst(filled), "renderBestWorst");
+  safeCall(() => renderStreaks(), "renderStreaks");
+  safeCall(() => renderDayOfWeek(filled), "renderDayOfWeek");
+  safeCall(() => renderCorrelations(filled), "renderCorrelations");
+  safeCall(() => renderFactorImpact(filled), "renderFactorImpact");
+
+  // Top factors
+  const factorCounts = { positive: {}, negative: {} };
+  filled.forEach(d => {
+    if (d.day.factors) {
+      (d.day.factors.positive || []).forEach(id => {
+        factorCounts.positive[id] = (factorCounts.positive[id] || 0) + 1;
+      });
+      (d.day.factors.negative || []).forEach(id => {
+        factorCounts.negative[id] = (factorCounts.negative[id] || 0) + 1;
+      });
+    }
+  });
+  const topFactorsEl = document.getElementById("topFactors");
+  const topFactorsCard = document.getElementById("topFactorsCard");
+  const hasFactors = Object.keys(factorCounts.positive).length + Object.keys(factorCounts.negative).length > 0;
+  topFactorsCard.classList.remove("hidden");
+  topFactorsEl.innerHTML = "";
+  if (!hasFactors) {
+    topFactorsEl.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Відмічай чинники настрою на вкладці "Сьогодні", щоб побачити що повторюється</div>`;
+  } else {
+    ["positive", "negative"].forEach(kind => {
+      const entries = Object.entries(factorCounts[kind]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      if (entries.length === 0) return;
+      const subtitle = document.createElement("div");
+      subtitle.className = "factors-subtitle";
+      subtitle.style.marginTop = kind === "negative" ? "12px" : "4px";
+      subtitle.textContent = kind === "positive" ? "+ Позитивні" : "− Негативні";
+      topFactorsEl.appendChild(subtitle);
+      const grid = document.createElement("div");
+      grid.className = "factors-grid";
+      entries.forEach(([id, count]) => {
+        const factor = MOOD_FACTORS[kind].find(f => f.id === id);
+        if (!factor) return;
+        const tag = document.createElement("div");
+        tag.className = `factor-tag ${kind === "positive" ? "pos" : "neg"} checked`;
+        tag.style.cursor = "default";
+        tag.innerHTML = `<span>${factor.icon}</span>${factor.label} <span style="opacity:0.7;margin-left:2px;">×${count}</span>`;
+        grid.appendChild(tag);
+      });
+      topFactorsEl.appendChild(grid);
+    });
+  }
+
+  // Backup info
+  const lastBackup = localStorage.getItem(BACKUP_DATE_KEY);
+  const info = document.getElementById("backupInfo");
+  if (lastBackup) {
+    info.innerHTML = `Файл бекапу автоматично завантажується раз на день.<br>Останній бекап: <strong style="color:#9090C0;">${dateShort(lastBackup)}</strong>`;
+  } else {
+    info.textContent = "Файл бекапу автоматично завантажується раз на день";
+  }
+}
+
+// === ADVANCED STATS RENDERERS ===
+
+function renderInsights(filled, allData) {
+  const card = document.getElementById("insightsCard");
+  const list = document.getElementById("insightsList");
+  list.innerHTML = "";
+  card.classList.remove("hidden");
+  const insights = [];
+
+  if (filled.length < 3) {
+    list.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Інсайти зʼявляться після 3 заповнених днів (зараз: ${filled.length})</div>`;
+    return;
+  }
+
+  // Analyze patterns
+  const avgs = {};
+  for (const key of Object.keys(METRICS)) {
+    const vals = filled.map(d => d.day[key] || 0).filter(v => v > 0);
+    avgs[key] = vals.length ? vals.reduce((s, v) => s + v, 0) / vals.length : 0;
+  }
+
+  // Sleep insight
+  if (avgs.sleep > 0 && avgs.sleep < 6.5) {
+    insights.push({ type: "warn", emoji: "😴", text: `Середній сон ${avgs.sleep.toFixed(1)} год — менше норми. Спробуй лягати на 30 хв раніше.` });
+  } else if (avgs.sleep >= 7 && avgs.sleep <= 9) {
+    insights.push({ type: "good", emoji: "✨", text: `Сон в нормі (${avgs.sleep.toFixed(1)} год) — це база для всього іншого.` });
+  }
+
+  // Stress insight
+  if (avgs.stress > 6.5) {
+    insights.push({ type: "warn", emoji: "🧠", text: `Високий стрес у середньому (${avgs.stress.toFixed(1)}/10). Перевір, чи достатньо відпочиваєш.` });
+  }
+
+  // Screen time
+  if (avgs.screen > 6) {
+    insights.push({ type: "warn", emoji: "📱", text: `Багато часу за екраном (${avgs.screen.toFixed(1)} год/день). Спробуй планувати цифровий детокс.` });
+  }
+
+  // Activity
+  if (avgs.activity > 0 && avgs.activity < 15) {
+    insights.push({ type: "warn", emoji: "💪", text: `Мало фізичної активності (${Math.round(avgs.activity)} хв/день). Навіть 20 хв ходьби — крок уперед.` });
+  } else if (avgs.activity >= 30) {
+    insights.push({ type: "good", emoji: "🔥", text: `Чудовий рівень активності (${Math.round(avgs.activity)} хв/день)!` });
+  }
+
+  // Sleep-Mood correlation
+  const sleepVals = filled.filter(d => d.day.sleep > 0 && d.day.mood > 0).map(d => d.day.sleep);
+  const moodVals = filled.filter(d => d.day.sleep > 0 && d.day.mood > 0).map(d => d.day.mood);
+  if (sleepVals.length >= 5) {
+    const r = pearson(sleepVals, moodVals);
+    if (r > 0.5) {
+      insights.push({ type: "good", emoji: "🔗", text: `Сильний звʼязок між сном і настроєм (r=${r.toFixed(2)}). Сон реально впливає на твій день.` });
+    }
+  }
+
+  // Water
+  if (avgs.water > 0 && avgs.water < 1.2) {
+    insights.push({ type: "warn", emoji: "💧", text: `Мало води (${avgs.water.toFixed(1)} л/день). Постав пляшку на видному місці.` });
+  }
+
+  if (insights.length === 0) {
+    insights.push({ type: "good", emoji: "👌", text: "Все в межах норми. Продовжуй у тому ж дусі!" });
+  }
+
+  insights.slice(0, 5).forEach(ins => {
+    const div = document.createElement("div");
+    div.className = `insight-card ${ins.type}`;
+    div.innerHTML = `<span class="insight-emoji">${ins.emoji}</span>${ins.text}`;
+    list.appendChild(div);
+  });
+}
+
+function renderTrend(currentAvg, currentCount) {
+  const card = document.getElementById("trendCard");
+  const list = document.getElementById("trendList");
+  list.innerHTML = "";
+  card.classList.remove("hidden");
+
+  // Get previous period data
+  const prevData = [];
+  for (let i = statsPeriod * 2 - 1; i >= statsPeriod; i--) {
+    const key = getDateNDaysAgo(i);
+    if (state[key] && dayHasData(state[key])) {
+      prevData.push(state[key]);
+    }
+  }
+
+  if (prevData.length < 2 || currentCount < 2) {
+    list.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Потрібно дані за два періоди по ${statsPeriod} днів для порівняння</div>`;
+    return;
+  }
+
+  const prevAvg = Math.round(prevData.reduce((s, d) => s + calcScore(d), 0) / prevData.length);
+  const diff = currentAvg - prevAvg;
+  const sign = diff > 0 ? "+" : "";
+  const cls = diff > 2 ? "trend-up" : diff < -2 ? "trend-down" : "trend-flat";
+  const arrow = diff > 2 ? "↑" : diff < -2 ? "↓" : "→";
+
+  // Main score trend
+  const mainRow = document.createElement("div");
+  mainRow.className = "stat-row";
+  mainRow.innerHTML = `<span class="stat-label">Загальний бал</span><span class="stat-value">${prevAvg} → ${currentAvg} <span class="${cls}">${arrow} ${sign}${diff}</span></span>`;
+  list.appendChild(mainRow);
+
+  // Per-metric trends (top 4 changes)
+  const metricTrends = [];
+  for (const [key, m] of Object.entries(METRICS)) {
+    const curVals = [];
+    for (let i = statsPeriod - 1; i >= 0; i--) {
+      const k = getDateNDaysAgo(i);
+      if (state[k] && (state[k][key] || 0) > 0) curVals.push(state[k][key]);
+    }
+    const prevVals = [];
+    for (let i = statsPeriod * 2 - 1; i >= statsPeriod; i--) {
+      const k = getDateNDaysAgo(i);
+      if (state[k] && (state[k][key] || 0) > 0) prevVals.push(state[k][key]);
+    }
+    if (curVals.length < 2 || prevVals.length < 2) continue;
+    const curAvg = curVals.reduce((s, v) => s + v, 0) / curVals.length;
+    const prevAvgM = prevVals.reduce((s, v) => s + v, 0) / prevVals.length;
+    const change = curAvg - prevAvgM;
+    if (Math.abs(change) > 0.1) {
+      metricTrends.push({ key, m, prev: prevAvgM, cur: curAvg, change });
+    }
+  }
+  metricTrends.sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+  metricTrends.slice(0, 5).forEach(t => {
+    const inverse = t.m.inverse;
+    const isGood = inverse ? t.change < 0 : t.change > 0;
+    const cls = Math.abs(t.change) < 0.3 ? "trend-flat" : isGood ? "trend-up" : "trend-down";
+    const arrow = Math.abs(t.change) < 0.3 ? "→" : t.change > 0 ? "↑" : "↓";
+    const sign = t.change > 0 ? "+" : "";
+    const fmt = t.m.step < 1 ? 1 : 0;
+    const row = document.createElement("div");
+    row.className = "stat-row";
+    row.innerHTML = `<span class="stat-label">${t.m.icon} ${t.m.label}</span><span class="stat-value">${t.prev.toFixed(fmt)} → ${t.cur.toFixed(fmt)}${t.m.unit} <span class="${cls}">${arrow} ${sign}${t.change.toFixed(1)}</span></span>`;
+    list.appendChild(row);
+  });
+}
+
+function renderBestWorst(filled) {
+  const card = document.getElementById("bestWorstCard");
+  const container = document.getElementById("bestWorst");
+  container.innerHTML = "";
+  card.classList.remove("hidden");
+
+  if (filled.length < 2) {
+    container.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Потрібно мінімум 2 дні з даними (зараз: ${filled.length})</div>`;
+    return;
+  }
+
+  const scored = filled.map(d => ({ ...d, score: calcScore(d.day) }));
+  scored.sort((a, b) => b.score - a.score);
+  const best = scored[0];
+  const worst = scored[scored.length - 1];
+
+  [{ d: best, label: "Найкращий", cls: "best" }, { d: worst, label: "Найгірший", cls: "worst" }].forEach(({ d, label, cls }) => {
+    const factors = d.d.factors || { positive: [], negative: [] };
+    const kind = cls === "best" ? "positive" : "negative";
+    const topFactor = factors[kind].slice(0, 2).map(id => {
+      const f = MOOD_FACTORS[kind].find(x => x.id === id);
+      return f ? f.icon : "";
+    }).join("");
+    const div = document.createElement("div");
+    div.className = `day-card ${cls}`;
+    div.innerHTML = `
+      <div class="day-card-label">${label}</div>
+      <div class="day-card-score" style="color:${scoreColor(d.score)};">${d.score}</div>
+      <div class="day-card-date">${dateShort(d.d.date)} ${topFactor}</div>
+    `;
+    div.style.cursor = "pointer";
+    div.addEventListener("click", () => {
+      selectedDate = d.d.date;
+      switchView("today");
+    });
+    container.appendChild(div);
+  });
+}
+
+function renderStreaks() {
+  const card = document.getElementById("streakCard");
+  const container = document.getElementById("streakDisplay");
+  container.innerHTML = "";
+  card.classList.remove("hidden");
+
+  // Find current streak (ending today or yesterday)
+  let currentStreak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (state[key] && dayHasData(state[key])) {
+      currentStreak++;
+    } else {
+      if (i === 0) continue; // allow missing today
+      break;
+    }
+  }
+
+  // Find longest streak ever
+  const allDates = Object.keys(state).filter(k => dayHasData(state[k])).sort();
+  let longestStreak = 0;
+  let temp = 0;
+  let prevDate = null;
+  allDates.forEach(d => {
+    if (prevDate) {
+      const diff = (new Date(d) - new Date(prevDate)) / (1000 * 60 * 60 * 24);
+      if (diff === 1) temp++;
+      else temp = 1;
+    } else {
+      temp = 1;
+    }
+    if (temp > longestStreak) longestStreak = temp;
+    prevDate = d;
+  });
+
+  // Total days filled
+  const totalDays = allDates.length;
+
+  if (totalDays === 0) {
+    card.classList.add("hidden");
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="streak-item">
+      <div class="streak-value">${currentStreak}</div>
+      <div class="streak-label">Поточний</div>
+    </div>
+    <div class="streak-item">
+      <div class="streak-value">${longestStreak}</div>
+      <div class="streak-label">Рекорд</div>
+    </div>
+    <div class="streak-item">
+      <div class="streak-value">${totalDays}</div>
+      <div class="streak-label">Всього днів</div>
+    </div>
+  `;
+}
+
+function renderDayOfWeek(filled) {
+  const card = document.getElementById("dowCard");
+  const grid = document.getElementById("dowGrid");
+  grid.innerHTML = "";
+  card.classList.remove("hidden");
+
+  if (filled.length < 3) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Потрібно мінімум 3 дні (зараз: ${filled.length})</div>`;
+    return;
+  }
+
+  const dowScores = [[], [], [], [], [], [], []]; // Mon-Sun
+  filled.forEach(d => {
+    const dow = (new Date(d.date + "T00:00:00").getDay() + 6) % 7;
+    dowScores[dow].push(calcScore(d.day));
+  });
+  const labels = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+  dowScores.forEach((arr, i) => {
+    const avg = arr.length ? Math.round(arr.reduce((s, v) => s + v, 0) / arr.length) : 0;
+    const cell = document.createElement("div");
+    cell.className = "dow-cell";
+    cell.innerHTML = `
+      <div class="dow-label">${labels[i]}</div>
+      <div class="dow-value" style="color:${avg ? scoreColor(avg) : '#3A3A55'};">${avg || "—"}</div>
+    `;
+    grid.appendChild(cell);
+  });
+}
+
+function renderCorrelations(filled) {
+  const card = document.getElementById("correlationsCard");
+  const list = document.getElementById("correlationsList");
+  list.innerHTML = "";
+  card.classList.remove("hidden");
+
+  if (filled.length < 5) {
+    list.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Потрібно мінімум 5 днів даних (зараз: ${filled.length})</div>`;
+    return;
+  }
+
+  // Compute correlations between key metric pairs
+  const pairs = [
+    ["sleep", "mood"], ["sleep", "energy"], ["sleep", "stress"],
+    ["activity", "mood"], ["activity", "energy"],
+    ["steps", "mood"], ["screen", "mood"], ["screen", "sleep"],
+    ["stress", "mood"], ["social", "mood"], ["water", "energy"],
+    ["intimacy", "mood"], ["work", "stress"],
+  ];
+
+  const results = [];
+  pairs.forEach(([a, b]) => {
+    const xs = [];
+    const ys = [];
+    filled.forEach(d => {
+      if ((d.day[a] || 0) > 0 && (d.day[b] || 0) > 0) {
+        xs.push(d.day[a]);
+        ys.push(d.day[b]);
+      }
+    });
+    if (xs.length >= 5) {
+      const r = pearson(xs, ys);
+      if (Math.abs(r) > 0.25) {
+        results.push({ a, b, r, n: xs.length });
+      }
+    }
+  });
+
+  if (results.length === 0) {
+    list.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Сильних звʼязків поки не виявлено — потрібно більше даних</div>`;
+    return;
+  }
+
+  results.sort((a, b) => Math.abs(b.r) - Math.abs(a.r));
+  results.slice(0, 6).forEach(({ a, b, r, n }) => {
+    const ma = METRICS[a], mb = METRICS[b];
+    const strength = Math.abs(r);
+    const color = r > 0 ? "#34D399" : "#F87171";
+    const sign = r > 0 ? "↑" : "↓";
+    const label = strength > 0.6 ? "сильний" : strength > 0.4 ? "помітний" : "слабкий";
+    const row = document.createElement("div");
+    row.className = "corr-row";
+    row.innerHTML = `
+      <span><span style="color:${ma.color};">${ma.icon}</span> + <span style="color:${mb.color};">${mb.icon}</span> <span style="color:#9090C0;margin-left:6px;">${ma.label} ↔ ${mb.label}</span></span>
+      <span style="display:flex;align-items:center;">
+        <span style="color:${color};font-weight:600;font-size:11px;">${sign} ${label}</span>
+        <span class="corr-strength"><span class="corr-strength-fill" style="width:${strength * 100}%;background:${color};"></span></span>
+      </span>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function renderFactorImpact(filled) {
+  const card = document.getElementById("factorImpactCard");
+  const container = document.getElementById("factorImpact");
+  container.innerHTML = "";
+  card.classList.remove("hidden");
+
+  if (filled.length < 5) {
+    container.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Потрібно мінімум 5 днів з відміченими чинниками (зараз: ${filled.length})</div>`;
+    return;
+  }
+
+  const impacts = [];
+  ["positive", "negative"].forEach(kind => {
+    MOOD_FACTORS[kind].forEach(factor => {
+      const withFactor = [];
+      const withoutFactor = [];
+      filled.forEach(d => {
+        const has = (d.day.factors?.[kind] || []).includes(factor.id);
+        const score = calcScore(d.day);
+        if (has) withFactor.push(score);
+        else withoutFactor.push(score);
+      });
+      if (withFactor.length >= 2 && withoutFactor.length >= 2) {
+        const avgW = withFactor.reduce((s, v) => s + v, 0) / withFactor.length;
+        const avgWo = withoutFactor.reduce((s, v) => s + v, 0) / withoutFactor.length;
+        const diff = avgW - avgWo;
+        if (Math.abs(diff) >= 3) {
+          impacts.push({ factor, kind, diff, count: withFactor.length, avgW: Math.round(avgW), avgWo: Math.round(avgWo) });
+        }
+      }
+    });
+  });
+
+  if (impacts.length === 0) {
+    container.innerHTML = `<div style="text-align:center;color:#6B6B8A;font-size:12px;padding:8px;">Помітних впливів поки немає — продовжуй відмічати чинники</div>`;
+    return;
+  }
+
+  impacts.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+  const maxAbs = Math.max(...impacts.map(i => Math.abs(i.diff)));
+  impacts.slice(0, 6).forEach(({ factor, diff, count, avgW, avgWo }) => {
+    const color = diff > 0 ? "#34D399" : "#F87171";
+    const sign = diff > 0 ? "+" : "";
+    const row = document.createElement("div");
+    row.className = "factor-impact-row";
+    row.innerHTML = `
+      <span><span style="font-size:14px;">${factor.icon}</span> <span style="color:#9090C0;margin-left:4px;">${factor.label}</span> <span style="color:#6B6B8A;font-size:10px;margin-left:4px;">×${count}</span></span>
+      <span style="display:flex;align-items:center;">
+        <span style="color:${color};font-weight:600;">${sign}${Math.round(diff)} балів</span>
+        <span class="impact-bar-wrap"><span class="impact-bar-fill" style="width:${(Math.abs(diff) / maxAbs) * 100}%;background:${color};"></span></span>
+      </span>
+    `;
+    container.appendChild(row);
+  });
+}
+
+// === RENDER: CALENDAR ===
+function renderCalendar() {
+  const monthName = new Date(calMonth.y, calMonth.m).toLocaleDateString("uk-UA", { month: "long", year: "numeric" });
+  document.getElementById("calMonth").textContent = monthName;
+  const firstDay = (new Date(calMonth.y, calMonth.m, 1).getDay() + 6) % 7; // Mon=0
+  const daysInMonth = new Date(calMonth.y, calMonth.m + 1, 0).getDate();
+  const todayK = todayKey();
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("div");
+    grid.appendChild(empty);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = `${calMonth.y}-${String(calMonth.m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const day = state[key];
+    const s = day ? calcScore(day) : 0;
+    const cell = document.createElement("button");
+    cell.className = "cal-cell" + (day ? " filled" : "") + (key === todayK ? " today" : "");
+    let dot = "";
+    if (s > 0) {
+      dot = `<div class="cal-dot" style="background:${scoreColor(s)};"></div>`;
+    }
+    cell.innerHTML = `<span>${d}</span>${dot}`;
+    cell.addEventListener("click", () => {
+      selectedDate = key;
+      switchView("today");
+    });
+    grid.appendChild(cell);
+  }
+}
+
+// === VIEW SWITCHING ===
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
+  document.getElementById("view-today").classList.toggle("hidden", view !== "today");
+  document.getElementById("view-stats").classList.toggle("hidden", view !== "stats");
+  document.getElementById("view-calendar").classList.toggle("hidden", view !== "calendar");
+  if (view === "today") {
+    if (currentView !== "today") selectedDate = todayKey();
+    renderToday();
+  } else if (view === "stats") {
+    renderStats();
+  } else if (view === "calendar") {
+    renderCalendar();
+  }
+}
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    if (tab.dataset.view === "today") selectedDate = todayKey();
+    switchView(tab.dataset.view);
+  });
+});
+
+document.querySelectorAll(".period-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    statsPeriod = parseInt(btn.dataset.period);
+    document.querySelectorAll(".period-btn").forEach(b => b.classList.toggle("active", b === btn));
+    renderStats();
+  });
+});
+
+document.getElementById("calPrev").addEventListener("click", () => {
+  calMonth.m--;
+  if (calMonth.m < 0) { calMonth.m = 11; calMonth.y--; }
+  renderCalendar();
+});
+document.getElementById("calNext").addEventListener("click", () => {
+  calMonth.m++;
+  if (calMonth.m > 11) { calMonth.m = 0; calMonth.y++; }
+  renderCalendar();
+});
+
+// === BACKUP / RESTORE ===
+function exportData(silent = false) {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    version: 1,
+    data: state,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  const t = todayKey();
+  a.download = `health-tracker-backup-${t}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  localStorage.setItem(BACKUP_DATE_KEY, t);
+  if (!silent) showToast("Бекап завантажено");
+}
+
+document.getElementById("exportBtn").addEventListener("click", () => exportData(false));
+
+document.getElementById("importBtn").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+document.getElementById("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      const incoming = parsed.data || parsed;
+      if (typeof incoming !== "object") throw new Error("Invalid format");
+      // Merge: imported overrides existing for same dates
+      state = { ...state, ...incoming };
+      saveState();
+      switchView(currentView);
+      showToast("Дані імпортовано");
+    } catch (err) {
+      console.error(err);
+      showToast("Помилка імпорту", "#F87171");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  if (confirm("Видалити ВСІ дані щоденника? Цю дію не можна скасувати. Перед видаленням рекомендую зробити експорт.")) {
+    if (confirm("Точно видалити все? Останнє підтвердження.")) {
+      state = {};
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(BACKUP_DATE_KEY);
+      switchView(currentView);
+      showToast("Дані видалено", "#F87171");
+    }
+  }
+});
+
+// === AUTO-BACKUP (once per day) ===
+function maybeAutoBackup() {
+  const today = todayKey();
+  const last = localStorage.getItem(BACKUP_DATE_KEY);
+  const hasData = Object.keys(state).length > 0;
+  if (hasData && last !== today) {
+    // Delay slightly so it doesn't trigger on instant open
+    setTimeout(() => {
+      exportData(true);
+      showToast("Щоденний бекап збережено");
+    }, 1500);
+  }
+}
+
+// === INIT ===
+renderToday();
+maybeAutoBackup();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(r => console.log('SW registered'))
+      .catch(e => console.log('SW error:', e));
+  });
+}
+</script>
+</body>
+</html>
